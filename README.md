@@ -100,13 +100,17 @@ Data only leaves the phone when you tap an AI button. Credentials are kept in `E
 
 ## Build from source
 
-Open the folder in Android Studio (Ladybug or newer) and run the `app` configuration, or from a terminal with JDK 17 and the Android SDK (API 35):
+Open the folder in Android Studio (Ladybug or newer) and run the `app` configuration, or from a terminal with JDK 17 and the Android SDK (API 36):
 
 ```bash
 ./gradlew assembleDebug
 ```
 
-The APK is written to `app/build/outputs/apk/debug/app-debug.apk`. Run the tests with `./gradlew testDebugUnitTest`. Min SDK 26, target SDK 35.
+The APK is written to `app/build/outputs/apk/debug/app-debug.apk`. Run the tests with `./gradlew testDebugUnitTest`. Min SDK 26, target SDK 36.
+
+### Publishing to Google Play and the App Store
+
+`./gradlew bundleRelease` builds the Play bundle (signed with your upload key from `keystore.properties`). The iPhone app is archived from Xcode. [docs/STORE.md](docs/STORE.md) walks through both stores: accounts, signing, the privacy and data-safety answers, and review notes. The privacy policy is [docs/PRIVACY.md](docs/PRIVACY.md).
 
 ## Feature requests
 

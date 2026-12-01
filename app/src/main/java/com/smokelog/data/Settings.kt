@@ -13,9 +13,18 @@ import kotlinx.coroutines.flow.asStateFlow
  * leave the device except to the service they belong to.
  */
 class Settings(context: Context) {
-    private val prefs: SharedPreferences = EncryptedSharedPreferences.create(
+    private val prefs: SharedPreferences = try {
+        open(context)
+    } catch (e: Exception) {
+        // The encryption key lives in this phone's keystore. If the file came from somewhere
+        // else (e.g. a restore) it can't be read: start over; the user re-enters their logins.
+        context.deleteSharedPreferences(FILE)
+        open(context)
+    }
+
+    private fun open(context: Context) = EncryptedSharedPreferences.create(
         context,
-        "smokelog_secure",
+        FILE,
         MasterKey.Builder(context).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build(),
         EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
         EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM,
@@ -59,6 +68,7 @@ class Settings(context: Context) {
     }
 
     companion object {
+        private const val FILE = "smokelog_secure"
         const val DEFAULT_MODEL = "claude-opus-5-5"
         const val PROVIDER_CLAUDE_APP = "claude_app"
         const val PROVIDER_API = "api"

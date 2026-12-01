@@ -32,6 +32,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.smokelog.ai.ClaudeApp
 import com.smokelog.data.Settings
 
+const val PRIVACY_URL = "https://github.com/handzelrm/smokelog/blob/main/docs/PRIVACY.md"
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(onBack: () -> Unit, vm: SettingsViewModel = viewModel()) {
@@ -99,6 +101,27 @@ fun SettingsScreen(onBack: () -> Unit, vm: SettingsViewModel = viewModel()) {
             }
 
             Text("Credentials are stored encrypted on this device.", style = note, color = noteColor)
+
+            Section("Privacy") {
+                var consent by remember { mutableStateOf(AiConsent.granted(context)) }
+                Text(
+                    "Your cooks, photos and readings stay on this phone. SmokeLog has no servers and no accounts, " +
+                        "and doesn't use analytics or ads.",
+                    style = note, color = noteColor,
+                )
+                if (consent) {
+                    Text("You've allowed the AI pitmaster to share cook data with Anthropic.", style = note, color = noteColor)
+                    OutlinedButton(onClick = { AiConsent.set(context, false); consent = false }) { Text("Withdraw AI permission") }
+                }
+                TextButton(onClick = {
+                    context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(PRIVACY_URL)))
+                }) { Text("Privacy policy") }
+                Text(
+                    "SmokeLog is an independent app, not made by or affiliated with Traeger or Anthropic. " +
+                        "Traeger and WiFIRE are trademarks of Traeger Pellet Grills, LLC.",
+                    style = note, color = noteColor,
+                )
+            }
         }
     }
 }

@@ -200,9 +200,10 @@ fun CookDetailScreen(vm: CookDetailViewModel, onBack: () -> Unit, onEdit: () -> 
 
             // ---- AI
             val aiSettings = vm.settings.collectAsState().value
+            val withConsent = rememberAiConsent()
             AiAnalysisCard(
                 c, ai, aiSettings.hasAi, aiSettings.usesClaudeApp,
-                onAsk = { q -> if (aiSettings.usesClaudeApp) vm.openInClaudeApp(context, q) else vm.analyze(q) },
+                onAsk = { q -> withConsent { if (aiSettings.usesClaudeApp) vm.openInClaudeApp(context, q) else vm.analyze(q) } },
                 onPaste = vm::savePastedAnalysis, onDismiss = vm::clearAi,
             )
 

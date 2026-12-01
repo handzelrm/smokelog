@@ -6,6 +6,7 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var testResult: String?
     @State private var testing = false
+    @AppStorage(AIConsent.key) private var aiConsent = false
 
     var body: some View {
         @Bindable var s = settings
@@ -52,6 +53,17 @@ struct SettingsView: View {
 
                 Section {
                     Text("Credentials are stored in the iOS Keychain on this device.").font(.footnote).foregroundStyle(.secondary)
+                }
+
+                Section {
+                    Text("Your cooks, photos and readings stay on this iPhone. SmokeLog has no servers and no accounts, and doesn't use analytics or ads.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                    if aiConsent {
+                        Button("Withdraw AI permission", role: .destructive) { aiConsent = false }
+                    }
+                    Link("Privacy policy", destination: AIConsent.privacyURL)
+                } header: { Text("Privacy") } footer: {
+                    Text("SmokeLog is an independent app, not made by or affiliated with Traeger or Anthropic. Traeger and WiFIRE are trademarks of Traeger Pellet Grills, LLC.")
                 }
             }
             .navigationTitle("Settings")

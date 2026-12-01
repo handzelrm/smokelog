@@ -138,7 +138,7 @@ struct CookEditView: View {
             if !settings.hasAI {
                 Text("Add an Anthropic API key in Settings, or switch the AI assistant to the Claude app, to fill this form from your notes.")
                     .font(.footnote).foregroundStyle(.secondary)
-            } else {
+            } else { AIConsentGate {
                 MultilineRow(title: "Describe the cook", text: $notes,
                              prompt: "“14 lb prime packer, dry brined overnight, SPG 1 h before. On at 6am at 250, fat side down, water pan. Wrapped in butcher paper with tallow at 165 around 1pm…”")
                 if settings.usesClaudeApp {
@@ -166,7 +166,7 @@ struct CookEditView: View {
                 }
                 if let aiResult { Text(aiResult).font(.footnote) }
                 if let aiError { Text(aiError).font(.footnote).foregroundStyle(.red) }
-            }
+            } }
         } header: {
             Text("Quick fill with AI")
         } footer: {

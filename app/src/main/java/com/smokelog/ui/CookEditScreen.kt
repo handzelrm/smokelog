@@ -72,9 +72,11 @@ fun CookEditScreen(vm: CookEditViewModel, onDone: () -> Unit) {
             Modifier.fillMaxSize().padding(pad).imePadding().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            val withConsent = rememberAiConsent()
             AiNotesCard(
                 enabled = vm.aiEnabled, useClaudeApp = vm.usesClaudeApp, ai = ai,
-                onSubmit = vm::fillFromNotes, onOpenClaude = { notes -> vm.openInClaudeApp(context, notes) },
+                onSubmit = { notes -> withConsent { vm.fillFromNotes(notes) } },
+                onOpenClaude = { notes -> withConsent { vm.openInClaudeApp(context, notes) } },
                 onPaste = vm::applyPastedReply, onDismiss = vm::clearAi,
             )
 

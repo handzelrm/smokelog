@@ -252,7 +252,7 @@ struct AIDebriefSection: View {
             if !settings.hasAI {
                 Text("Add an Anthropic API key in Settings, or switch the AI assistant to the Claude app, to get a debrief of this cook compared with your past cooks.")
                     .font(.footnote).foregroundStyle(.secondary)
-            } else if let ai {
+            } else if let ai { AIConsentGate {
                 if !cook.aiAnalysis.isEmpty { Text(cook.aiAnalysis).textSelection(.enabled) }
                 if let error { Text(error).foregroundStyle(.red).font(.footnote) }
                 TextField("Ask about this cook (optional)", text: $question, prompt: Text("e.g. Why did it stall so long?"), axis: .vertical)
@@ -287,7 +287,7 @@ struct AIDebriefSection: View {
                     }
                     .disabled(busy)
                 }
-            }
+            } }
         } header: { Label("AI pitmaster", systemImage: "sparkles") }
     }
 }
