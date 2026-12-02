@@ -16,8 +16,8 @@ android {
         applicationId = "com.smokelog"
         minSdk = 26
         targetSdk = 36
-        versionCode = 8
-        versionName = "1.4.2"
+        versionCode = 9
+        versionName = "1.5.0"
     }
 
     // Release signing: put your upload key's details in keystore.properties (not committed):
