@@ -22,7 +22,7 @@ struct CookListView: View {
                 }
             }
             .navigationTitle("SmokeLog")
-            .navigationDestination(for: UUID.self) { CookDetailView(cookId: $0) }
+            .navigationDestination(for: UUID.self) { CookPagerView(ids: listedIds, start: $0) }
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Button {
@@ -55,10 +55,18 @@ struct CookListView: View {
         .onOpenURL { url in importFile(url) }
     }
 
-    private var cookList: some View {
+    private var currentQuery: CookQuery {
         var q = query
         q.sort = sort
         q.group = group
+        return q
+    }
+
+    /// The cooks as listed, to swipe through on the cook screen.
+    private var listedIds: [UUID] { currentQuery.run(store.cooks).flatMap { $0.hits.map(\.cook.id) } }
+
+    private var cookList: some View {
+        let q = currentQuery
         let sections = q.run(store.cooks)
         let shown = sections.reduce(0) { $0 + $1.hits.count }
         let categories = store.categoryCounts, tags = store.tagCounts

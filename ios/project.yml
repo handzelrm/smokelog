@@ -14,13 +14,18 @@ schemes:
     build:
       targets:
         SmokeLog: all
+    run:
+      storeKitConfiguration: StoreKit/Tips.storekit
     test:
       targets: [SmokeLogTests]
 targets:
   SmokeLogTests:
     type: bundle.unit-test
     platform: iOS
-    sources: [SmokeLogTests]
+    sources:
+      - SmokeLogTests
+      - path: StoreKit/Tips.storekit
+        buildPhase: resources
     dependencies:
       - target: SmokeLog
     settings:

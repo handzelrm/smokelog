@@ -23,6 +23,7 @@ struct SmokeLogApp: App {
                 .environment(recorder)
                 .environment(\.traeger, traeger)
                 .environment(\.ai, ai)
+                .task { await TipJar.finishUpdates() }
         }
     }
 }

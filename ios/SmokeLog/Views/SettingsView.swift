@@ -56,6 +56,16 @@ struct SettingsView: View {
                 }
 
                 Section {
+                    ForEach(Feedback.allCases) { f in
+                        Link(destination: f.url) { Label(f.label, systemImage: f.systemImage) }
+                    }
+                } header: { Text("Feedback") } footer: {
+                    Text("Found a bug or have an idea? Send it to the developer. It opens a form on GitHub (free account needed) with your app version and iPhone model filled in, which you can edit before posting. Posts there are public.")
+                }
+
+                SupportSection()
+
+                Section {
                     Text("Your cooks, photos and readings stay on this iPhone. SmokeLog has no servers and no accounts, and doesn't use analytics or ads.")
                         .font(.footnote).foregroundStyle(.secondary)
                     if aiConsent {

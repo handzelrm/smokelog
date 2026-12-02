@@ -204,6 +204,43 @@ final class AIAssistant {
         return s + "\n" + (q.isEmpty ? "Give me a debrief of this cook." : q)
     }
 
+    // MARK: Comparison
+
+    /// Compares several cooks of the same cut: what differed and what to do next time.
+    func compare(_ cooks: [Cook], question: String?) async throws -> String {
+        try await ask(system: Self.compareSystem, user: compareUserPrompt(cooks, question), effort: nil)
+    }
+
+    func compareRequestForClaudeApp(_ cooks: [Cook], question: String?) -> String {
+        Self.compareSystem + "\n\n" + compareUserPrompt(cooks, question)
+    }
+
+    private func compareUserPrompt(_ cooks: [Cook], _ question: String?) -> String {
+        var s = ""
+        func v(_ d: Double?) -> String { d.map { String(format: "%.0f", $0) } ?? "" }
+        for (i, c) in cooks.enumerated() {
+            let name = "Cook \(Character(UnicodeScalar(65 + i)!))"
+            s += "<cook name=\"\(name)\" date=\"\(Fmt.date(c.sortDate))\">\n"
+            s += CookShare.summary(c, includeEvents: false, includeReadings: false) + "\n"
+            if let stall = CookCompare.stallMinutes(c.readings) {
+                s += "Stall (probe within 8°F between 140–185°F): \(stall == 0 ? "none" : "\(stall) min")\n"
+            }
+            let rs = c.readings.sorted { $0.time < $1.time }
+            if let first = rs.first {
+                let t0 = c.startTime ?? first.time
+                let step = Swift.max(1, rs.count / 60)
+                s += "<temperature_log minutes_since_start,pit_F,probe_F>\n"
+                for (j, r) in rs.enumerated() where j % step == 0 || j == rs.count - 1 {
+                    s += "\(Int(r.time.timeIntervalSince(t0) / 60)),\(v(r.grillF)),\(v(r.mainProbeF))\n"
+                }
+                s += "</temperature_log>\n"
+            }
+            s += "</cook>\n\n"
+        }
+        let q = question?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return s + (q.isEmpty ? "Compare these cooks." : q)
+    }
+
     // MARK: Prompts (same as Android)
 
     private static func names<E: CaseIterable & RawRepresentable>(_: E.Type) -> String where E.RawValue == String {
@@ -239,6 +276,20 @@ final class AIAssistant {
       readings: array of {time, grillF, probeF} for any temperature readings mentioned with a time
       summary: one short sentence describing what you captured, shown to the user.
     """
+
+    static let compareSystem = """
+        You are an experienced pitmaster helping a home cook compare several of their own cooks of the same cut of meat.
+        Each cook comes with its details, notes, rating and, when recorded, a downsampled temperature log.
+
+        Refer to cooks by their date (e.g. "the Nov 14 cook"), not by letter. Ground everything in their numbers:
+        weight, pit temperature, total time and hours per pound, stall length, wrap method and timing, pull temperature,
+        rest, seasoning and wood, and the results and ratings they wrote down. Say which differences lined up with the
+        better-rated or better-described results, and be honest when there are too few cooks or too many things changed
+        at once to tell. Finish with two or three specific things to try on the next cook of this cut.
+
+        Write for a phone screen: short paragraphs or brief bulleted lists, plain text, no markdown headers or tables.
+        Keep it under about 300 words unless the user asks for more.
+        """
 
     static let analyzeSystem = """
     You are an experienced pitmaster coaching a home cook through their smoking log. You get one cook's details,

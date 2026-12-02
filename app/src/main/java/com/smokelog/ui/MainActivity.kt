@@ -10,7 +10,10 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -64,6 +67,11 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+/** The list's cooks in the order shown when one was opened, for swiping between them. */
+object CookBrowse {
+    var ids: List<Long> = emptyList()
+}
+
 @Composable
 private fun AppNav(openCook: MutableStateFlow<Long?>) {
     val nav = rememberNavController()
@@ -80,9 +88,24 @@ private fun AppNav(openCook: MutableStateFlow<Long?>) {
             )
         }
         composable("cook/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) { entry ->
+            val start = entry.arguments!!.getLong("id")
+            // Cooks opened from the list can be swiped through in the list's order; others stand alone.
+            val ids = remember { CookBrowse.ids.takeIf { start in it } ?: listOf(start) }
+            val pager = rememberPagerState(initialPage = ids.indexOf(start)) { ids.size }
+            HorizontalPager(pager, key = { ids[it] }) { page ->
+                val id = ids[page]
+                val vm: CookDetailViewModel = viewModel(key = "detail$id") { CookDetailViewModel(id) }
+                CookDetailScreen(
+                    vm, onBack = { nav.popBackStack() }, onEdit = { nav.navigate("edit/$id") },
+                    onCompare = { nav.navigate("compare/$id") },
+                    position = if (ids.size > 1) "${page + 1} of ${ids.size}" else null,
+                )
+            }
+        }
+        composable("compare/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) { entry ->
             val id = entry.arguments!!.getLong("id")
-            val vm: CookDetailViewModel = viewModel(key = "detail$id") { CookDetailViewModel(id) }
-            CookDetailScreen(vm, onBack = { nav.popBackStack() }, onEdit = { nav.navigate("edit/$id") })
+            val vm: CompareViewModel = viewModel(key = "compare$id") { CompareViewModel(id) }
+            CompareScreen(id, vm, onBack = { nav.popBackStack() })
         }
         composable("edit/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) { entry ->
             val id = entry.arguments!!.getLong("id")

@@ -8,15 +8,21 @@
 
 /* Begin PBXBuildFile section */
 		0791C6CBB94F335BDA0E4DB5 /* PhotoStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17C73A97E65F2A4BFA530FFE /* PhotoStore.swift */; };
+		0A261BB3D47D9008020A314E /* TipJar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C3B811D832833DDF4D3E355 /* TipJar.swift */; };
+		148819AA8E9436D8831CD661 /* CookCompareTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84E734CFBFDBC0F81AA97B36 /* CookCompareTests.swift */; };
 		261638A9C6CCEE89318B1500 /* CookShare.swift in Sources */ = {isa = PBXBuildFile; fileRef = 731A5DABEAAF857D3EA4F7A1 /* CookShare.swift */; };
+		2B6777A6A640F8CBD84AF283 /* Tips.storekit in Resources */ = {isa = PBXBuildFile; fileRef = 28820C1C694CCC6D6CCECEF9 /* Tips.storekit */; };
 		2D17A12ABDF2210F5C7D38A7 /* CookForecast.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA44F8F0B0BF683FE955BDAE /* CookForecast.swift */; };
+		3217B660EF597588268D3DA3 /* CompareView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A3E13187B0846E158BC70AD /* CompareView.swift */; };
 		3FA4412CE0F0514E8F0E60AC /* TempChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3796F1B87BFDAD0C4ED2FBCE /* TempChartView.swift */; };
 		4D19F52A7D27D091E667968B /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = D9893B8D9657EB56A7F8ADA6 /* PrivacyInfo.xcprivacy */; };
 		525F39DEECD86524F3CA1196 /* CookEditView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B01224DDA851B722019E086 /* CookEditView.swift */; };
 		5BEF6252723BDBB2F1D53233 /* PhotosSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AFBDE7E16DA44C79B6A7C7C /* PhotosSection.swift */; };
+		5C50CD6BA216DEB7D8DC385D /* Feedback.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D2D654982E4F305D7B7E348 /* Feedback.swift */; };
 		657ABD437C23B4A9F96BF766 /* CookListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0059112890755B52BEE7323 /* CookListView.swift */; };
 		718409C029CD0D83F04B44E5 /* Fmt.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAEAFAD7A017B4AC5E760CE3 /* Fmt.swift */; };
 		7AEC5508C1740D6E6950C8CA /* MeatCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4A39E9D41070F89D3D7AD41 /* MeatCatalog.swift */; };
+		805DAE2DB06AD60B038FCC69 /* CookCompare.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7343731FB4D05660D39FF74 /* CookCompare.swift */; };
 		80F882BD4B81D7F543E4C972 /* AIConsent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38E54AFFDF67B99C266F2C4F /* AIConsent.swift */; };
 		84C6A6541A2AE28AA6B68C01 /* CookQueryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 064C6918FDB2BEC09B727801 /* CookQueryTests.swift */; };
 		867713A3F53493C6455C2B72 /* TraegerClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1ED207492480FF1386AEB728 /* TraegerClient.swift */; };
@@ -31,6 +37,7 @@
 		C0C9668F7CE4B8D8B1216E4B /* Platform.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1ABD75E877824FBFE075AE8F /* Platform.swift */; };
 		C11F74B36D2841FCF128D590 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD826EDCB8D77059FBFB5313 /* SettingsView.swift */; };
 		CF30CE74433F8A4FF3CE9D4F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 69C36335D9405CA3F4DF9A5A /* Assets.xcassets */; };
+		CF59286FEEA0393DC8413E5F /* TipJarTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 376F4C816F62B7C9015D6F7A /* TipJarTests.swift */; };
 		D0505A80D04EE8818B415409 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DC543ABDE36C8C899169FD4 /* Models.swift */; };
 		D332133BE0EF89D61C94927F /* Organize.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8CDD5761C0101419349E909 /* Organize.swift */; };
 		D6A7326F1BE2DDBACDC51A66 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = C90917037FE2EF22CAE8C205 /* Components.swift */; };
@@ -55,14 +62,19 @@
 		1ABD75E877824FBFE075AE8F /* Platform.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Platform.swift; sourceTree = "<group>"; };
 		1ED207492480FF1386AEB728 /* TraegerClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TraegerClient.swift; sourceTree = "<group>"; };
 		26C576421B66AF412390C527 /* CookQuery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookQuery.swift; sourceTree = "<group>"; };
+		28820C1C694CCC6D6CCECEF9 /* Tips.storekit */ = {isa = PBXFileReference; path = Tips.storekit; sourceTree = "<group>"; };
 		3451E00CC1549FE8627354EA /* ForecastView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForecastView.swift; sourceTree = "<group>"; };
+		376F4C816F62B7C9015D6F7A /* TipJarTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TipJarTests.swift; sourceTree = "<group>"; };
 		3796F1B87BFDAD0C4ED2FBCE /* TempChartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TempChartView.swift; sourceTree = "<group>"; };
 		38E54AFFDF67B99C266F2C4F /* AIConsent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIConsent.swift; sourceTree = "<group>"; };
 		3B01224DDA851B722019E086 /* CookEditView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookEditView.swift; sourceTree = "<group>"; };
 		3B4DB39E3CF585EC00020FD4 /* AIAssistant.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIAssistant.swift; sourceTree = "<group>"; };
 		4025E38C84684FF7521CAB53 /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
 		407C96B8FAFC0FD3133B8EB0 /* CookForecastTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookForecastTests.swift; sourceTree = "<group>"; };
+		4A3E13187B0846E158BC70AD /* CompareView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompareView.swift; sourceTree = "<group>"; };
 		4F9429436C87C86BF44D3A69 /* CookStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookStore.swift; sourceTree = "<group>"; };
+		5C3B811D832833DDF4D3E355 /* TipJar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TipJar.swift; sourceTree = "<group>"; };
+		5D2D654982E4F305D7B7E348 /* Feedback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Feedback.swift; sourceTree = "<group>"; };
 		63DB0F516347BAFAC805591E /* SmokeLogTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = SmokeLogTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		69C36335D9405CA3F4DF9A5A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		6DC543ABDE36C8C899169FD4 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
@@ -70,8 +82,10 @@
 		7556E4251C32D29410029381 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		7A5ADD34FC6407FFD0F5A8A5 /* SmokeLogApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmokeLogApp.swift; sourceTree = "<group>"; };
 		84CE19CCF0240D9AAA37AB9A /* GrillStatusTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrillStatusTests.swift; sourceTree = "<group>"; };
+		84E734CFBFDBC0F81AA97B36 /* CookCompareTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookCompareTests.swift; sourceTree = "<group>"; };
 		A8CDD5761C0101419349E909 /* Organize.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Organize.swift; sourceTree = "<group>"; };
 		AF1A60882E4FE35FD8DA2F22 /* Recorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Recorder.swift; sourceTree = "<group>"; };
+		B7343731FB4D05660D39FF74 /* CookCompare.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookCompare.swift; sourceTree = "<group>"; };
 		C90917037FE2EF22CAE8C205 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
 		CA44F8F0B0BF683FE955BDAE /* CookForecast.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookForecast.swift; sourceTree = "<group>"; };
 		D0059112890755B52BEE7323 /* CookListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookListView.swift; sourceTree = "<group>"; };
@@ -99,6 +113,7 @@
 			children = (
 				F000781A7491B1B25700988C /* SmokeLog */,
 				52C7C01E341E9AA04A1FC4CA /* SmokeLogTests */,
+				DBF12505ED83C71A5E93F4B4 /* StoreKit */,
 				8E7E9751C2C55C491C336E89 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -106,6 +121,7 @@
 		505C026E81ACB63ECD957FE4 /* Model */ = {
 			isa = PBXGroup;
 			children = (
+				B7343731FB4D05660D39FF74 /* CookCompare.swift */,
 				CA44F8F0B0BF683FE955BDAE /* CookForecast.swift */,
 				26C576421B66AF412390C527 /* CookQuery.swift */,
 				FAEAFAD7A017B4AC5E760CE3 /* Fmt.swift */,
@@ -118,9 +134,11 @@
 		52C7C01E341E9AA04A1FC4CA /* SmokeLogTests */ = {
 			isa = PBXGroup;
 			children = (
+				84E734CFBFDBC0F81AA97B36 /* CookCompareTests.swift */,
 				407C96B8FAFC0FD3133B8EB0 /* CookForecastTests.swift */,
 				064C6918FDB2BEC09B727801 /* CookQueryTests.swift */,
 				84CE19CCF0240D9AAA37AB9A /* GrillStatusTests.swift */,
+				376F4C816F62B7C9015D6F7A /* TipJarTests.swift */,
 			);
 			path = SmokeLogTests;
 			sourceTree = "<group>";
@@ -138,6 +156,7 @@
 			isa = PBXGroup;
 			children = (
 				38E54AFFDF67B99C266F2C4F /* AIConsent.swift */,
+				4A3E13187B0846E158BC70AD /* CompareView.swift */,
 				C90917037FE2EF22CAE8C205 /* Components.swift */,
 				E4458A6BF9DDA7B5EF29B971 /* CookDetailView.swift */,
 				3B01224DDA851B722019E086 /* CookEditView.swift */,
@@ -158,8 +177,10 @@
 				4025E38C84684FF7521CAB53 /* AppSettings.swift */,
 				731A5DABEAAF857D3EA4F7A1 /* CookShare.swift */,
 				4F9429436C87C86BF44D3A69 /* CookStore.swift */,
+				5D2D654982E4F305D7B7E348 /* Feedback.swift */,
 				17C73A97E65F2A4BFA530FFE /* PhotoStore.swift */,
 				AF1A60882E4FE35FD8DA2F22 /* Recorder.swift */,
+				5C3B811D832833DDF4D3E355 /* TipJar.swift */,
 				1ED207492480FF1386AEB728 /* TraegerClient.swift */,
 			);
 			path = Services;
@@ -172,6 +193,14 @@
 				7A5ADD34FC6407FFD0F5A8A5 /* SmokeLogApp.swift */,
 			);
 			path = App;
+			sourceTree = "<group>";
+		};
+		DBF12505ED83C71A5E93F4B4 /* StoreKit */ = {
+			isa = PBXGroup;
+			children = (
+				28820C1C694CCC6D6CCECEF9 /* Tips.storekit */,
+			);
+			path = StoreKit;
 			sourceTree = "<group>";
 		};
 		F000781A7491B1B25700988C /* SmokeLog */ = {
@@ -212,6 +241,7 @@
 			buildConfigurationList = 76613CA63D6FBF469D64EE57 /* Build configuration list for PBXNativeTarget "SmokeLogTests" */;
 			buildPhases = (
 				73991BF9CA54D6B1344E509E /* Sources */,
+				9B91BAA651F005D94EC5454D /* Resources */,
 			);
 			buildRules = (
 			);
@@ -273,6 +303,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		9B91BAA651F005D94EC5454D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2B6777A6A640F8CBD84AF283 /* Tips.storekit in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -283,7 +321,9 @@
 				A2D13344EBE17BEA03F115CB /* AIAssistant.swift in Sources */,
 				80F882BD4B81D7F543E4C972 /* AIConsent.swift in Sources */,
 				F99220A72805A12090274126 /* AppSettings.swift in Sources */,
+				3217B660EF597588268D3DA3 /* CompareView.swift in Sources */,
 				D6A7326F1BE2DDBACDC51A66 /* Components.swift in Sources */,
+				805DAE2DB06AD60B038FCC69 /* CookCompare.swift in Sources */,
 				D94848BC11E086BC8CC2F467 /* CookDetailView.swift in Sources */,
 				525F39DEECD86524F3CA1196 /* CookEditView.swift in Sources */,
 				2D17A12ABDF2210F5C7D38A7 /* CookForecast.swift in Sources */,
@@ -291,6 +331,7 @@
 				9F21B479BEAE76432CA6D522 /* CookQuery.swift in Sources */,
 				261638A9C6CCEE89318B1500 /* CookShare.swift in Sources */,
 				BB55365130355FA7E350E956 /* CookStore.swift in Sources */,
+				5C50CD6BA216DEB7D8DC385D /* Feedback.swift in Sources */,
 				718409C029CD0D83F04B44E5 /* Fmt.swift in Sources */,
 				8F22E383DD367373A1A682A2 /* ForecastView.swift in Sources */,
 				7AEC5508C1740D6E6950C8CA /* MeatCatalog.swift in Sources */,
@@ -303,6 +344,7 @@
 				C11F74B36D2841FCF128D590 /* SettingsView.swift in Sources */,
 				B7470DC2EA4CE74C937E5914 /* SmokeLogApp.swift in Sources */,
 				3FA4412CE0F0514E8F0E60AC /* TempChartView.swift in Sources */,
+				0A261BB3D47D9008020A314E /* TipJar.swift in Sources */,
 				867713A3F53493C6455C2B72 /* TraegerClient.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -311,9 +353,11 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				148819AA8E9436D8831CD661 /* CookCompareTests.swift in Sources */,
 				AC704BFE82B05D6C77C3840C /* CookForecastTests.swift in Sources */,
 				84C6A6541A2AE28AA6B68C01 /* CookQueryTests.swift in Sources */,
 				8A3A2F41E0E39659173821D4 /* GrillStatusTests.swift in Sources */,
+				CF59286FEEA0393DC8413E5F /* TipJarTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

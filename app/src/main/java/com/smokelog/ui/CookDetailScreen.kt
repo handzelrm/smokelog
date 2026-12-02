@@ -55,7 +55,9 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextOverflow
 import com.smokelog.data.Cook
+import com.smokelog.data.CookCompare
 import com.smokelog.data.CookEvent
 import com.smokelog.data.EventType
 import com.smokelog.data.CookForecast
@@ -68,7 +70,11 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-fun CookDetailScreen(vm: CookDetailViewModel, onBack: () -> Unit, onEdit: () -> Unit) {
+fun CookDetailScreen(
+    vm: CookDetailViewModel, onBack: () -> Unit, onEdit: () -> Unit, onCompare: () -> Unit,
+    /** "3 of 12" when swiping through the list's cooks. */
+    position: String? = null,
+) {
     val cook by vm.cook.collectAsState()
     val readings by vm.readings.collectAsState()
     val events by vm.events.collectAsState()
@@ -91,7 +97,12 @@ fun CookDetailScreen(vm: CookDetailViewModel, onBack: () -> Unit, onEdit: () -> 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(c?.displayTitle ?: "") },
+                title = {
+                    Column {
+                        Text(c?.displayTitle ?: "", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        position?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    }
+                },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
                 actions = {
                     IconButton(onClick = onEdit) { Icon(Icons.Default.Edit, "Edit details") }
@@ -196,6 +207,19 @@ fun CookDetailScreen(vm: CookDetailViewModel, onBack: () -> Unit, onEdit: () -> 
             // ---- Timeline
             if (events.isNotEmpty()) Section("Timeline") {
                 events.forEach { e -> EventRow(e, c.startTime) { vm.deleteEvent(e) } }
+            }
+
+            // ---- Compare with other cooks of this cut
+            val allCooks by vm.allCooks.collectAsState()
+            val sameMeat = remember(allCooks, c.meat) { CookCompare.matches(allCooks, c, allCuts = true) }
+            if (sameMeat.size >= 2) Section("Compare") {
+                val sameCut = CookCompare.matches(allCooks, c)
+                Text(
+                    if (sameCut.size >= 2) "You've logged ${sameCut.size} ${c.displayCut.lowercase()} cooks. See their times, stalls and results side by side, and have Claude compare them."
+                    else "You've logged ${sameMeat.size} ${c.meat.lowercase()} cooks (other cuts). Compare them side by side.",
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                OutlinedButton(onClick = onCompare) { Text("Compare cooks") }
             }
 
             // ---- AI

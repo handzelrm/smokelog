@@ -36,6 +36,15 @@ android {
         }
     }
 
+    // Two builds of the same app. "github" is the APK on GitHub Releases, with a Buy Me a Coffee
+    // link. "play" is the Google Play bundle, where tips go through Play Billing because Play
+    // doesn't allow links to outside payments for the developer.
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("github") { dimension = "distribution"; isDefault = true }
+        create("play") { dimension = "distribution" }
+    }
+
     buildTypes {
         release {
             // Without keystore.properties the release build is signed with the debug key so it
@@ -103,6 +112,10 @@ dependencies {
     // traeger/MqttWebSocket.kt on top of OkHttp.
 
     testImplementation("junit:junit:4.13.2")
+
+    // Tip jar (Google Play build only)
+    "playImplementation"("com.android.billingclient:billing-ktx:8.3.0")
+    "playImplementation"("androidx.fragment:fragment:1.8.5") // billing pulls in an old one
 
     // AI assistant (Claude)
     implementation("com.anthropic:anthropic-java:3.3.0")

@@ -102,6 +102,18 @@ fun SettingsScreen(onBack: () -> Unit, vm: SettingsViewModel = viewModel()) {
 
             Text("Credentials are stored encrypted on this device.", style = note, color = noteColor)
 
+            Section("Feedback") {
+                Text(
+                    "Found a bug or have an idea? Send it to the developer. It opens a form on GitHub (free account needed) " +
+                        "with your app version and phone model filled in, which you can edit before posting. " +
+                        "Posts there are public.",
+                    style = note, color = noteColor,
+                )
+                Feedback.Kind.entries.forEach { k -> OutlinedButton(onClick = { Feedback.open(context, k) }) { Text(k.label) } }
+            }
+
+            SupportSection()
+
             Section("Privacy") {
                 var consent by remember { mutableStateOf(AiConsent.granted(context)) }
                 Text(

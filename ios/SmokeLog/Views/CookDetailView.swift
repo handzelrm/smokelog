@@ -11,6 +11,10 @@ struct CookFile: Transferable {
 
 struct CookDetailView: View {
     let cookId: UUID
+    /// Shown as a page of `CookPagerView`, which sets the title.
+    var inPager = false
+    /// The page showing (only it adds the toolbar).
+    var isCurrent = true
     @Environment(CookStore.self) private var store
     @Environment(AppSettings.self) private var settings
     @Environment(Recorder.self) private var recorder
@@ -39,6 +43,7 @@ struct CookDetailView: View {
                 PhotosSection(cook: c)
                 setupSection(c)
                 if !c.events.isEmpty { timelineSection(c) }
+                compareSection(c)
                 AIDebriefSection(cook: c)
                 if c.rating != nil || !c.resultNotes.isEmpty {
                     Section("Result") {
@@ -53,10 +58,11 @@ struct CookDetailView: View {
                     } else { Text(c.nextCookNotes) }
                 }
             }
-            .navigationTitle(c.displayTitle)
-            .inlineTitle()
+            // Pages built off screen don't pick up the usual list margins; set them.
+            .contentMargins(.horizontal, inPager ? 16 : nil, for: .scrollContent)
+            .modifier(DetailTitle(title: c.displayTitle, enabled: !inPager))
             .toolbar {
-                ToolbarItemGroup(placement: .primaryAction) {
+                if isCurrent { ToolbarItemGroup(placement: .primaryAction) {
                     Button("Edit") { showEdit = true }
                     Menu {
                         Button("Share summary (text + photos)") {
@@ -66,7 +72,7 @@ struct CookDetailView: View {
                         Divider()
                         Button("Delete cook", role: .destructive) { confirmDelete = true }
                     } label: { Label("More", systemImage: "square.and.arrow.up") }
-                }
+                } }
             }
             .modifier(ShareSheetModifier(items: $shareItems))
             .sheet(isPresented: $showEdit) { CookEditView(cookId: c.id) }
@@ -86,6 +92,22 @@ struct CookDetailView: View {
     }
 
     // MARK: Sections
+
+    /// A link to compare this cook with others of the same meat, once there are some.
+    @ViewBuilder private func compareSection(_ c: Cook) -> some View {
+        let sameMeat = CookCompare.matches(store.cooks, c, allCuts: true)
+        if sameMeat.count >= 2 {
+            let sameCut = CookCompare.matches(store.cooks, c)
+            let name = [c.meat, c.cut].filter { !$0.isEmpty }.joined(separator: " – ").lowercased()
+            Section("Compare") {
+                Text(sameCut.count >= 2
+                     ? "You've logged \(sameCut.count) \(name) cooks. See their times, stalls and results side by side, and have Claude compare them."
+                     : "You've logged \(sameMeat.count) \(c.meat.lowercased()) cooks (other cuts). Compare them side by side.")
+                    .font(.subheadline).foregroundStyle(.secondary)
+                NavigationLink { CompareView(cookId: c.id) } label: { Label("Compare cooks", systemImage: "chart.xyaxis.line") }
+            }
+        }
+    }
 
     @ViewBuilder private func grillSection(_ c: Cook) -> some View {
         Section {
@@ -289,6 +311,61 @@ struct AIDebriefSection: View {
                 }
             } }
         } header: { Label("AI pitmaster", systemImage: "sparkles") }
+    }
+}
+
+/// The cook's title, unless a pager supplies it.
+private struct DetailTitle: ViewModifier {
+    let title: String
+    let enabled: Bool
+    func body(content: Content) -> some View {
+        if enabled { content.navigationTitle(title).inlineTitle() } else { content }
+    }
+}
+
+/// Cooks in the list's order (its filters, search and sort), swiped left and right like pages.
+struct CookPagerView: View {
+    @Environment(CookStore.self) private var store
+    @State private var ids: [UUID]
+    @State private var current: UUID?
+
+    init(ids: [UUID], start: UUID) {
+        _ids = State(initialValue: ids.contains(start) ? ids : [start])
+        _current = State(initialValue: start)
+    }
+
+    var body: some View {
+        let shown = ids.filter { store.cook($0) != nil }
+        if shown.count <= 1 {
+            CookDetailView(cookId: current ?? ids[0])
+        } else {
+            let index = shown.firstIndex { $0 == current } ?? 0
+            let title = store.cook(current ?? shown[0])?.displayTitle ?? ""
+            ScrollView(.horizontal) {
+                LazyHStack(spacing: 0) {
+                    ForEach(shown, id: \.self) { id in
+                        CookDetailView(cookId: id, inPager: true, isCurrent: id == current)
+                            .containerRelativeFrame(.horizontal)
+                    }
+                }
+                .scrollTargetLayout()
+            }
+            .scrollTargetBehavior(.paging)
+            .scrollPosition(id: $current)
+            .scrollIndicators(.hidden)
+            // The pages scroll vertically inside, so the bar can't tell when to turn solid.
+            .toolbarBackground(.visible, for: .navigationBar)
+            .navigationTitle(title)
+            .inlineTitle()
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    VStack(spacing: 0) {
+                        Text(title).font(.headline).lineLimit(1)
+                        Text("\(index + 1) of \(shown.count)").font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+            }
+        }
     }
 }
 

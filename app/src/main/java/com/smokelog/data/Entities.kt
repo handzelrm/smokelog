@@ -109,6 +109,8 @@ data class Cook(
         get() = restMinutes ?: if (offTime != null && restEndTime != null) ((restEndTime - offTime) / 60_000).toInt() else null
     val tagList: List<String> get() = Tags.parse(tags)
     val effectiveCategory: String get() = category.ifBlank { MeatCatalog.categoryFor(meat) }
+    /** "Brisket – Whole packer", or just the meat. */
+    val displayCut: String get() = listOf(meat, cut).filter { it.isNotBlank() }.joinToString(" – ")
     val displayTitle: String get() = title.ifBlank { listOf(meat, cut).filter { it.isNotBlank() }.joinToString(" – ").ifBlank { "Untitled cook" } }
 }
 

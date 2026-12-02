@@ -212,6 +212,35 @@ class AiAssistant(private val settings: Settings) {
         }
     }
 
+    // ---------------------------------------------------------------- comparison
+
+    /** Compares several cooks of the same cut: what differed and what to do next time. */
+    suspend fun compare(cooks: List<Pair<Cook, List<TempReading>>>, question: String?): String =
+        ask(COMPARE_SYSTEM, compareUserPrompt(cooks, question), null)
+
+    fun compareRequestForClaudeApp(cooks: List<Pair<Cook, List<TempReading>>>, question: String?): String =
+        COMPARE_SYSTEM + "\n\n" + compareUserPrompt(cooks, question)
+
+    private fun compareUserPrompt(cooks: List<Pair<Cook, List<TempReading>>>, question: String?): String = buildString {
+        cooks.forEachIndexed { i, (cook, readings) ->
+            val name = "Cook ${'A' + i}"
+            appendLine("<cook name=\"$name\" date=\"${com.smokelog.data.Fmt.date(cook.startTime ?: cook.createdAt)}\">")
+            appendLine(CookShare.summary(cook, emptyList(), emptyList()))
+            com.smokelog.data.CookCompare.stallMinutes(readings)?.let { appendLine("Stall (probe within 8°F between 140–185°F): ${if (it == 0L) "none" else "$it min"}") }
+            if (readings.isNotEmpty()) {
+                val t0 = cook.startTime ?: readings.first().time
+                appendLine("<temperature_log minutes_since_start,pit_F,probe_F>")
+                downsample(readings, 60).forEach { r ->
+                    appendLine(listOf(((r.time - t0) / 60_000).toString(), r.grillF.c(), r.mainProbeF.c()).joinToString(","))
+                }
+                appendLine("</temperature_log>")
+            }
+            appendLine("</cook>")
+            appendLine()
+        }
+        appendLine(question?.takeIf { it.isNotBlank() } ?: "Compare these cooks.")
+    }
+
     private fun Double?.c() = this?.let { "%.0f".format(it) } ?: ""
 
     private fun downsample(r: List<TempReading>, max: Int): List<TempReading> =
@@ -253,6 +282,20 @@ class AiAssistant(private val settings: Settings) {
                 stall observations...). type is one of ${names(EventType.entries.toTypedArray())}
               readings: array of {time, grillF, probeF} for any temperature readings mentioned with a time
               summary: one short sentence describing what you captured, shown to the user.
+        """.trimIndent()
+
+        private val COMPARE_SYSTEM = """
+            You are an experienced pitmaster helping a home cook compare several of their own cooks of the same cut of meat.
+            Each cook comes with its details, notes, rating and, when recorded, a downsampled temperature log.
+
+            Refer to cooks by their date (e.g. "the Nov 14 cook"), not by letter. Ground everything in their numbers:
+            weight, pit temperature, total time and hours per pound, stall length, wrap method and timing, pull temperature,
+            rest, seasoning and wood, and the results and ratings they wrote down. Say which differences lined up with the
+            better-rated or better-described results, and be honest when there are too few cooks or too many things changed
+            at once to tell. Finish with two or three specific things to try on the next cook of this cut.
+
+            Write for a phone screen: short paragraphs or brief bulleted lists, plain text, no markdown headers or tables.
+            Keep it under about 300 words unless the user asks for more.
         """.trimIndent()
 
         private val ANALYZE_SYSTEM = """

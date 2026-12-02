@@ -1,6 +1,6 @@
 # SmokeLog privacy policy
 
-*Effective November 30, 2026*
+*Effective December 1, 2026*
 
 SmokeLog is a cooking log for smoked meats, available for Android and iPhone. This policy explains what happens to your information when you use it.
 
@@ -29,6 +29,7 @@ The AI features ask you for permission before they're first used. After that, da
 
 - the cook's details: meat, weight, times, temperatures and temperature readings
 - your notes, and details and notes from similar past cooks
+- when comparing cooks: the same details for each cook you picked
 - your question
 
 Photos and your Traeger login are never sent.
@@ -41,6 +42,14 @@ Anthropic handles this data under [its privacy policy](https://www.anthropic.com
 ## Sharing a cook
 
 When you choose **Share**, SmokeLog creates a summary or a cook file and passes it to the app you pick (messages, email and so on). Nothing is shared unless you do this.
+
+## Tips
+
+Tips are optional. In the Google Play and App Store versions, a tip is an in-app purchase handled entirely by Google or Apple under their own privacy policies; SmokeLog only learns that a tip went through, and never sees your payment details. In the version from GitHub, the tip link opens Buy Me a Coffee in your browser, which handles the payment under its own privacy policy.
+
+## Feedback
+
+**Settings → Feedback** opens a new GitHub issue in your browser. The form is filled in with the app version, your phone's OS version and model, so the problem can be reproduced. Nothing is sent until you submit the issue on GitHub, and you can edit or remove anything first. Issues on GitHub are public and handled under GitHub's privacy policy.
 
 ## Permissions
 

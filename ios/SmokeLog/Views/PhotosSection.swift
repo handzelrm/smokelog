@@ -10,7 +10,7 @@ struct PhotosSection: View {
     @Environment(CookStore.self) private var store
     @State private var picked: [PhotosPickerItem] = []
     @State private var showCamera = false
-    @State private var viewing: CookPhoto?
+    @State private var viewing: IdBox?
     @State private var error: String?
 
     var body: some View {
@@ -22,7 +22,7 @@ struct PhotosSection: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
                         ForEach(photos) { p in
-                            Button { viewing = p } label: {
+                            Button { viewing = IdBox(id: p.id) } label: {
                                 VStack(alignment: .leading, spacing: 4) {
                                     StoredPhoto(fileName: p.fileName)
                                         .frame(width: 104, height: 104)
@@ -62,14 +62,8 @@ struct PhotosSection: View {
             .ignoresSafeArea()
         }
         #endif
-        .sheet(item: $viewing) { p in
-            PhotoViewer(photo: p, startTime: cook.startTime,
-                        onCaption: { caption in update(p.id) { $0.caption = caption } },
-                        onDelete: {
-                            PhotoStore.shared.delete(p.fileName)
-                            store.update(cook.id) { $0.photos = ($0.photos ?? []).filter { $0.id != p.id } }
-                            viewing = nil
-                        })
+        .sheet(item: $viewing) { box in
+            PhotoViewer(cookId: cook.id, startId: box.id, startTime: cook.startTime)
         }
     }
 
@@ -101,14 +95,6 @@ struct PhotosSection: View {
         }
         picked = []
     }
-
-    private func update(_ id: UUID, _ change: (inout CookPhoto) -> Void) {
-        store.update(cook.id) { c in
-            guard var list = c.photos, let i = list.firstIndex(where: { $0.id == id }) else { return }
-            change(&list[i])
-            c.photos = list
-        }
-    }
 }
 
 /// Loads a stored photo off the main thread.
@@ -131,43 +117,89 @@ struct StoredPhoto: View {
     }
 }
 
+/// Full-screen photos of a cook: swipe left and right between them, caption or delete the one showing.
 struct PhotoViewer: View {
-    let photo: CookPhoto
+    let cookId: UUID
     let startTime: Date?
-    let onCaption: (String) -> Void
-    let onDelete: () -> Void
+    @Environment(CookStore.self) private var store
     @Environment(\.dismiss) private var dismiss
-    @State private var caption = ""
+    @State private var current: UUID
+    /// Captions being edited, by photo id; saved when the viewer closes.
+    @State private var captions: [UUID: String] = [:]
     @State private var confirmDelete = false
 
+    init(cookId: UUID, startId: UUID, startTime: Date?) {
+        self.cookId = cookId
+        self.startTime = startTime
+        _current = State(initialValue: startId)
+    }
+
+    private var photos: [CookPhoto] { store.cook(cookId)?.photoList ?? [] }
+
     var body: some View {
+        let photos = photos
+        let index = photos.firstIndex { $0.id == current }
         NavigationStack {
             VStack(spacing: 12) {
-                StoredPhoto(fileName: photo.fileName, fit: true).frame(maxWidth: .infinity, maxHeight: .infinity)
-                Text(Fmt.dateTime(photo.time) + (startTime.flatMap { s in
-                    let t = photo.time.timeIntervalSince(s)
-                    return t >= 0 && t < 24 * 3600 ? " · \(Fmt.duration(Int(t / 60))) in" : nil
-                } ?? ""))
-                    .font(.caption).foregroundStyle(.secondary)
-                TextField("Add a caption (e.g. bark after 6 h)", text: $caption, axis: .vertical)
-                    .textFieldStyle(.roundedBorder)
+                TabView(selection: $current) {
+                    ForEach(photos) { p in
+                        StoredPhoto(fileName: p.fileName, fit: true).tag(p.id)
+                            .accessibilityLabel(p.caption.isEmpty ? "Cook photo" : p.caption)
+                    }
+                }
+                .tabViewStyle(.page(indexDisplayMode: photos.count > 1 ? .always : .never))
+                .indexViewStyle(.page(backgroundDisplayMode: .always))
+                if let i = index {
+                    let p = photos[i]
+                    Text(Fmt.dateTime(p.time) + (startTime.flatMap { s in
+                        let t = p.time.timeIntervalSince(s)
+                        return t >= 0 && t < 24 * 3600 ? " · \(Fmt.duration(Int(t / 60))) in" : nil
+                    } ?? ""))
+                        .font(.caption).foregroundStyle(.secondary)
+                    TextField("Add a caption (e.g. bark after 6 h)",
+                              text: Binding(get: { captions[p.id] ?? p.caption }, set: { captions[p.id] = $0 }), axis: .vertical)
+                        .textFieldStyle(.roundedBorder)
+                }
             }
             .padding()
-            .navigationTitle("Photo")
+            .navigationTitle(photos.count > 1 ? "Photo \((index ?? 0) + 1) of \(photos.count)" : "Photo")
             .inlineTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Delete", role: .destructive) { confirmDelete = true }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { onCaption(caption.trimmingCharacters(in: .whitespacesAndNewlines)); dismiss() }
+                    Button("Done") { dismiss() }
                 }
             }
             .confirmationDialog("Delete this photo?", isPresented: $confirmDelete, titleVisibility: .visible) {
-                Button("Delete photo", role: .destructive, action: onDelete)
+                Button("Delete photo", role: .destructive) { delete(current) }
             }
-            .onAppear { caption = photo.caption }
+            .onDisappear(perform: saveCaptions)
         }
+    }
+
+    private func saveCaptions() {
+        let edits = captions.mapValues { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+        guard !edits.isEmpty else { return }
+        store.update(cookId) { c in
+            c.photos = c.photos?.map { p in
+                var p = p
+                if let new = edits[p.id] { p.caption = new }
+                return p
+            }
+        }
+        captions = [:]
+    }
+
+    private func delete(_ id: UUID) {
+        let list = photos
+        guard let i = list.firstIndex(where: { $0.id == id }) else { return }
+        PhotoStore.shared.delete(list[i].fileName)
+        captions[id] = nil
+        store.update(cookId) { $0.photos = ($0.photos ?? []).filter { $0.id != id } }
+        let rest = list.filter { $0.id != id }
+        if rest.isEmpty { dismiss() } else { current = rest[Swift.min(i, rest.count - 1)].id }
     }
 }
 

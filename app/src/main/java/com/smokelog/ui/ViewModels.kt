@@ -188,6 +188,7 @@ class CookDetailViewModel(val cookId: Long) : ViewModel() {
     val events = dao.observeEvents(cookId).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val photos = dao.observePhotos(cookId).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val photoStore get() = app.photos
+    val allCooks = dao.observeCooks().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     private val _photoError = MutableStateFlow<String?>(null)
     val photoError: StateFlow<String?> = _photoError.asStateFlow()

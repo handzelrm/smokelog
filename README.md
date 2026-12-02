@@ -46,7 +46,7 @@ adb install -r SmokeLog.apk
 | Off & rest | time taken off, internal temp, total cook time (and h/lb), rest location (cooler, oven, …), rest end time or length, notes |
 | Timeline | spritzes, temp changes, flips, stalls, custom notes |
 | Result | 1–5 rating and notes |
-| Photos | take pictures with the camera or add up to 10 from the photo library; captions; full-screen viewer; included when sharing |
+| Photos | take pictures with the camera or add up to 10 from the photo library; captions; full-screen viewer (swipe between photos); included when sharing |
 | Notes for next cook | free text; shown at the top of your next cook of the same meat (up to the 3 most recent) |
 
 On the cook screen, the **Wrapped now**, **Taken off now** and **Rest done now** buttons record the current time and the current probe temp. While recording from the grill, **Taken off now** doesn't stop the recording: the probes keep logging so you can watch carryover and the rest (the pit line stops there), and **Rest done now** ends the recording.
@@ -58,6 +58,16 @@ On the cook screen, the **Wrapped now**, **Taken off now** and **Rest done now**
 - **Filter:** tap category and tag chips above the list. Several categories show cooks in any of them; several tags show cooks that have all of them.
 - **Sort and group:** newest, oldest, highest rated, longest or by name; grouped by category, meat or month. Your choice is remembered.
 - **Search:** looks through titles, meats, tags, seasoning, brines, wood, notes, timeline events, photo captions and AI debriefs, ignoring accents and capitals. Every word has to match, and each result shows where it matched.
+- **Swipe between cooks:** open a cook, then swipe left or right to go to the next or previous cook in the list as it was filtered, searched and sorted. The title shows where you are ("3 of 8").
+
+## Comparing cooks
+
+On a cook's screen, **Compare** (shown once you have two cooks of the same meat) puts cooks of the same meat and cut side by side. Turn on **Include every … cut** to compare across cuts. Pick up to 5 cooks; the latest ones are picked at first.
+
+- **Chart:** each cook's main-probe temperature over the first 36 hours, on one chart with a color per cook.
+- **Table:** date, weight, pit temp, smoker, wood, seasoning, total time, hours per lb, stall length, wrap, pull temp, rest, rating and notes. Rows no cook has are hidden.
+- **Stall** is the longest stretch the probe stayed within 8°F while between 140°F and 185°F (30 minutes or more).
+- **AI comparison:** Claude explains what changed between the cooks and what to try next time (see below).
 
 ## Traeger integration
 
@@ -95,6 +105,7 @@ Features:
 
 - **Quick fill with AI** (edit screen): type or dictate notes in your own words (*"14 lb prime packer, dry brined overnight, on at 6 at 250 fat down, wrapped in pink paper with tallow at 165 around 1"*). Claude fills in the matching fields and adds timeline events and readings. Review the result, then tap Save.
 - **AI pitmaster** (cook screen): a debrief based on your temperature log (stall length, pit stability, hours per pound, wrap timing), compared with your past cooks of the same meat and your "notes for next cook". You can also ask your own questions. A pasted Claude-app reply is saved with the cook.
+- **AI comparison** (compare screen): Claude compares the picked cooks (setup, timings, stall, temperature curves, ratings and notes) and suggests what to change next time. You can ask a specific question, such as *which wrap worked better?*
 
 Data only leaves the phone when you tap an AI button. Credentials are kept in `EncryptedSharedPreferences`.
 
@@ -103,18 +114,27 @@ Data only leaves the phone when you tap an AI button. Credentials are kept in `E
 Open the folder in Android Studio (Ladybug or newer) and run the `app` configuration, or from a terminal with JDK 17 and the Android SDK (API 36):
 
 ```bash
-./gradlew assembleDebug
+./gradlew assembleGithubDebug
 ```
 
-The APK is written to `app/build/outputs/apk/debug/app-debug.apk`. Run the tests with `./gradlew testDebugUnitTest`. Min SDK 26, target SDK 36.
+The APK is written to `app/build/outputs/apk/github/debug/app-github-debug.apk`; this is the `SmokeLog.apk` on the Releases page. Run the tests with `./gradlew testGithubDebugUnitTest`. Min SDK 26, target SDK 36.
+
+There are two builds of the app (product flavors):
+
+- **github** (the default): the APK on GitHub Releases. **Support SmokeLog** links to Buy Me a Coffee.
+- **play**: the Google Play bundle. **Support SmokeLog** is a tip jar through Play Billing, because Play doesn't allow links to outside payments. Its code is in `app/src/play/`.
 
 ### Publishing to Google Play and the App Store
 
-`./gradlew bundleRelease` builds the Play bundle (signed with your upload key from `keystore.properties`). The iPhone app is archived from Xcode. [docs/STORE.md](docs/STORE.md) walks through both stores: accounts, signing, the privacy and data-safety answers, and review notes. The privacy policy is [docs/PRIVACY.md](docs/PRIVACY.md).
+`./gradlew bundlePlayRelease` builds the Play bundle (signed with your upload key from `keystore.properties`). The iPhone app is archived from Xcode. [docs/STORE.md](docs/STORE.md) walks through both stores: accounts, signing, the privacy and data-safety answers, and review notes. The privacy policy is [docs/PRIVACY.md](docs/PRIVACY.md).
+
+## Support SmokeLog
+
+SmokeLog is free, with no ads. If it helped your cook, you can [buy me a coffee](https://buymeacoffee.com/handzelo) ☕. The app has the same link under **Settings → Support SmokeLog**. Store builds offer tips through Google Play or the App Store instead.
 
 ## Feature requests
 
-Have an idea or found a bug? [Open an issue](../../issues/new/choose) using the **Feature request** or **Bug report** template. Planned and requested features are tracked in [issues labelled `enhancement`](../../issues?q=is%3Aissue+label%3Aenhancement).
+Have an idea or found a bug? In the app, **Settings → Feedback** has **Report a problem** and **Suggest a feature**. They open a GitHub issue (you need a free GitHub account) filled in with the app version, OS and phone model. Or [open an issue](../../issues/new/choose) using the **Feature request** or **Bug report** template. Planned and requested features are tracked in [issues labelled `enhancement`](../../issues?q=is%3Aissue+label%3Aenhancement).
 
 ## Layout
 

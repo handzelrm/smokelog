@@ -1,0 +1,90 @@
+{
+  "identifier": "5A1E0C7B",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "1.00",
+      "familyShareable": false,
+      "internalID": "100000000",
+      "localizations": [
+        {
+          "description": "A one-time $1 tip for SmokeLog's developer.",
+          "displayName": "Small tip",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "tip_1",
+      "referenceName": "Tip $1",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "3.00",
+      "familyShareable": false,
+      "internalID": "100000001",
+      "localizations": [
+        {
+          "description": "A one-time $3 tip for SmokeLog's developer.",
+          "displayName": "Coffee tip",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "tip_3",
+      "referenceName": "Tip $3",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "5.00",
+      "familyShareable": false,
+      "internalID": "100000002",
+      "localizations": [
+        {
+          "description": "A one-time $5 tip for SmokeLog's developer.",
+          "displayName": "Rub tip",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "tip_5",
+      "referenceName": "Tip $5",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "10.00",
+      "familyShareable": false,
+      "internalID": "100000003",
+      "localizations": [
+        {
+          "description": "A one-time $10 tip for SmokeLog's developer.",
+          "displayName": "Brisket tip",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "tip_10",
+      "referenceName": "Tip $10",
+      "type": "Consumable"
+    }
+  ],
+  "settings": {
+    "_applicationInternalID": "6700000000",
+    "_developerTeamID": "ABCDE12345",
+    "_failTransactionsEnabled": false,
+    "_lastSynchronizedDate": 0,
+    "_locale": "en_US",
+    "_storefront": "USA",
+    "_storeKitErrors": []
+  },
+  "subscriptionGroups": [],
+  "version": {
+    "major": 4,
+    "minor": 0
+  },
+  "appPolicies": {
+    "eula": "",
+    "policies": [
+      {
+        "locale": "en_US",
+        "policyText": "",
+        "policyURL": ""
+      }
+    ]
+  }
+}

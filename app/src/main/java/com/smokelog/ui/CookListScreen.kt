@@ -144,7 +144,13 @@ fun CookListScreen(onOpen: (Long) -> Unit, onNew: (Long) -> Unit, onSettings: ()
                                 color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 10.dp))
                         }
                     }
-                    items(s.hits, key = { it.cook.id }) { hit -> CookRow(hit, recording = monitoring == hit.cook.id) { onOpen(hit.cook.id) } }
+                    items(s.hits, key = { it.cook.id }) { hit ->
+                        CookRow(hit, recording = monitoring == hit.cook.id) {
+                            // Swipe through the cooks as listed (filters, search and order) on the cook screen.
+                            CookBrowse.ids = ui.sections.flatMap { sec -> sec.hits.map { it.cook.id } }
+                            onOpen(hit.cook.id)
+                        }
+                    }
                 }
             }
         }

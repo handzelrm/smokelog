@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -32,7 +34,9 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -66,7 +70,7 @@ fun PhotosSection(
 ) {
     var capturePath by rememberSaveable { mutableStateOf<String?>(null) }
     var cameraError by remember { mutableStateOf<String?>(null) }
-    var viewing by remember { mutableStateOf<CookPhoto?>(null) }
+    var viewing by remember { mutableStateOf<Long?>(null) }
 
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
         onCaptured(ok, capturePath); capturePath = null
@@ -82,7 +86,7 @@ fun PhotosSection(
         } else {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(photos, key = { it.id }) { p ->
-                    Column(Modifier.size(width = 112.dp, height = 140.dp).clickable { viewing = p }) {
+                    Column(Modifier.size(width = 112.dp, height = 140.dp).clickable { viewing = p.id }) {
                         AsyncImage(
                             model = store.file(p.fileName), contentDescription = p.caption.ifBlank { "Cook photo" },
                             contentScale = ContentScale.Crop,
@@ -111,12 +115,11 @@ fun PhotosSection(
         (cameraError ?: error)?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
     }
 
-    viewing?.let { p ->
-        PhotoViewer(
-            photo = photos.firstOrNull { it.id == p.id } ?: p, store = store, startTime = startTime,
-            onDismiss = { viewing = null },
-            onCaption = { onCaption(p, it) },
-            onDelete = { onDelete(p); viewing = null },
+    viewing?.let { id ->
+        if (photos.isEmpty()) LaunchedEffect(Unit) { viewing = null }
+        else PhotoViewer(
+            photos = photos, startId = id, store = store, startTime = startTime,
+            onDismiss = { viewing = null }, onCaption = onCaption, onDelete = onDelete,
         )
     }
 }
@@ -128,41 +131,57 @@ private fun elapsed(time: Long, start: Long?): String = when {
     else -> Fmt.date(time)
 }
 
+/** Full-screen photos: swipe left and right between them, caption or delete the one showing. */
 @Composable
 private fun PhotoViewer(
-    photo: CookPhoto, store: PhotoStore, startTime: Long?,
-    onDismiss: () -> Unit, onCaption: (String) -> Unit, onDelete: () -> Unit,
+    photos: List<CookPhoto>, startId: Long, store: PhotoStore, startTime: Long?,
+    onDismiss: () -> Unit, onCaption: (CookPhoto, String) -> Unit, onDelete: (CookPhoto) -> Unit,
 ) {
-    var caption by remember(photo.id) { mutableStateOf(photo.caption) }
+    val pager = rememberPagerState(initialPage = photos.indexOfFirst { it.id == startId }.coerceAtLeast(0)) { photos.size }
+    // Captions being edited, by photo id; saved when the viewer closes.
+    val edits = remember { mutableStateMapOf<Long, String>() }
     var confirmDelete by remember { mutableStateOf(false) }
+    val current = photos.getOrNull(pager.currentPage.coerceAtMost(photos.lastIndex)) ?: return
+    LaunchedEffect(pager.currentPage) { confirmDelete = false }
+    fun close() {
+        photos.forEach { p -> edits[p.id]?.let { if (it.trim() != p.caption) onCaption(p, it) } }
+        onDismiss()
+    }
+
     Dialog(
-        onDismissRequest = { onCaption(caption); onDismiss() },
+        onDismissRequest = ::close,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
         Column(
-            Modifier.fillMaxSize().background(Color.Black).systemBarsPadding().imePadding().padding(16.dp),
+            Modifier.fillMaxSize().background(Color.Black).systemBarsPadding().imePadding().padding(vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             // Actions on top so they never sit under the navigation bar or keyboard.
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 if (confirmDelete) {
-                    TextButton(onClick = onDelete) { Text("Delete photo", color = MaterialTheme.colorScheme.error) }
+                    TextButton(onClick = { confirmDelete = false; onDelete(current) }) { Text("Delete photo", color = MaterialTheme.colorScheme.error) }
                 } else {
                     TextButton(onClick = { confirmDelete = true }) { Text("Delete", color = Color.White) }
                 }
-                Button(onClick = { onCaption(caption); onDismiss() }) { Text("Done") }
+                if (photos.size > 1) Text("${pager.currentPage + 1} of ${photos.size}", color = Color.White.copy(alpha = 0.7f), style = MaterialTheme.typography.labelLarge)
+                Button(onClick = ::close) { Text("Done") }
             }
-            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                AsyncImage(model = store.file(photo.fileName), contentDescription = caption.ifBlank { "Cook photo" },
-                    contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
+            HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth(), key = { photos[it].id }, pageSpacing = 16.dp) { page ->
+                val p = photos[page]
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    AsyncImage(model = store.file(p.fileName), contentDescription = (edits[p.id] ?: p.caption).ifBlank { "Cook photo" },
+                        contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
+                }
             }
-            Text("${Fmt.dateTime(photo.time)}${startTime?.takeIf { photo.time >= it && photo.time - it < 24 * 3_600_000L }?.let { " · ${Fmt.duration((photo.time - it) / 60_000)} in" } ?: ""}",
-                color = Color.White.copy(alpha = 0.7f), style = MaterialTheme.typography.bodySmall)
-            OutlinedTextField(
-                value = caption, onValueChange = { caption = it }, modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("Add a caption (e.g. bark after 6 h)") },
-                textStyle = MaterialTheme.typography.bodyLarge.copy(color = Color.White),
-            )
+            Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("${Fmt.dateTime(current.time)}${startTime?.takeIf { current.time >= it && current.time - it < 24 * 3_600_000L }?.let { " · ${Fmt.duration((current.time - it) / 60_000)} in" } ?: ""}",
+                    color = Color.White.copy(alpha = 0.7f), style = MaterialTheme.typography.bodySmall)
+                OutlinedTextField(
+                    value = edits[current.id] ?: current.caption, onValueChange = { edits[current.id] = it }, modifier = Modifier.fillMaxWidth(),
+                    placeholder = { Text("Add a caption (e.g. bark after 6 h)") },
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = Color.White),
+                )
+            }
             Spacer(Modifier.height(48.dp))
         }
     }
