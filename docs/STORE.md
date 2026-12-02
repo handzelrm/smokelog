@@ -34,7 +34,7 @@ Create the key that signs your uploads. Google then re-signs the app for users w
 keytool -genkeypair -v -keystore ~/smokelog-upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000
 ```
 
-Then create `keystore.properties` in the project root (it's git-ignored):
+Then create `smokelog-keystore.properties` in your home folder (next to the key), or `keystore.properties` in the project root (it's git-ignored):
 
 ```properties
 storeFile=/Users/you/smokelog-upload.jks
@@ -100,11 +100,7 @@ Google keeps 15% of tips (the rate for your first $1M a year, after you enroll i
 
 ### 6. Store listing
 
-- App icon: [store/play-icon-512.png](store/play-icon-512.png) (512×512, ready).
-- Feature graphic: 1024×500, needs to be made.
-- Phone screenshots: at least 2. Existing ones are in [screenshots/](screenshots/).
-- Short description (≤80 chars), e.g. "Log smoked-meat cooks, plot live grill temps, and learn from every brisket."
-- Category: Food & Drink.
+Everything is in [store/listing.md](store/listing.md): app name, short and full description, category, and the graphics (icon, 1024×500 feature graphic, four 1080×1920 phone screenshots).
 
 ---
 

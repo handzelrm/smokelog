@@ -20,12 +20,14 @@ android {
         versionName = "1.5.0"
     }
 
-    // Release signing: put your upload key's details in keystore.properties (not committed):
+    // Release signing: put your upload key's details in keystore.properties in the project root,
+    // or in ~/smokelog-keystore.properties (neither is committed):
     //   storeFile=/path/to/upload-keystore.jks
     //   storePassword=…
     //   keyAlias=upload
     //   keyPassword=…
-    val keystoreProps = rootProject.file("keystore.properties").takeIf { it.exists() }
+    val keystoreProps = listOf(rootProject.file("keystore.properties"), File(System.getProperty("user.home"), "smokelog-keystore.properties"))
+        .firstOrNull { it.exists() }
         ?.let { f -> Properties().apply { f.inputStream().use { load(it) } } }
     signingConfigs {
         if (keystoreProps != null) create("upload") {
