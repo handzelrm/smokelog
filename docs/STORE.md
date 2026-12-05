@@ -154,7 +154,11 @@ You'll also need to accept the **Paid Applications** agreement and add banking a
 | Age rating | Questionnaire: all "None". Expect 4+. |
 | Category | Food & Drink |
 | Sign-in for review | Not required. Review notes: "No account needed. Settings → Support SmokeLog has optional tips (consumable in-app purchases) that don't unlock anything. To try recording, open a cook, tap Record from grill, then Demo grill (simulated). AI features use the Claude app or the user's own Anthropic API key. SmokeLog is not affiliated with Traeger; Traeger recording uses the user's own Traeger login." |
-| Screenshots | 6.9" iPhone (1320×2868 or 1290×2796) required. Take them in the iPhone simulator with Cmd-S. |
+| Screenshots | 6.9" iPhone, 1320×2868: `store/appstore-screenshot-1.png` … `4.png`. |
+
+### 6. Store listing
+
+Name, subtitle, promotional text, keywords, description, URLs and screenshots are in [store/app-store.md](store/app-store.md).
 
 ### iPhone-specific notes
 
